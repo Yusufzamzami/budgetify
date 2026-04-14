@@ -6,7 +6,7 @@ import { LayoutDashboard, ArrowLeftRight, BarChart3, Target, LogOut, Wallet, Men
 import { cn } from '@/lib/utils';
 
 const navItems = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight },
   { to: '/reports', label: 'Reports', icon: BarChart3 },
   { to: '/budget', label: 'Budget', icon: Target },
@@ -32,7 +32,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <button className="lg:hidden p-2 -ml-2" onClick={() => setMobileOpen(!mobileOpen)}>
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <Link to="/" className="flex items-center gap-2.5">
+            <Link to="/dashboard" className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary">
                 <Wallet className="h-5 w-5 text-primary-foreground" />
               </div>
