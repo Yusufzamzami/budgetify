@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,7 +8,7 @@ import { useBudgets, useUpsertBudget } from '@/hooks/useBudgets';
 import { useTransactions } from '@/hooks/useTransactions';
 import { useToast } from '@/hooks/use-toast';
 import { AlertTriangle, CheckCircle } from 'lucide-react';
-import { useMemo } from 'react';
+import { formatRupiah } from '@/lib/currency';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
@@ -67,7 +67,7 @@ export default function BudgetPage() {
               </SelectContent>
             </Select>
             <Input type="number" placeholder="Year" value={year} onChange={e => setYear(e.target.value)} className="w-24" min="2000" />
-            <Input type="number" placeholder="Budget amount" value={amount} onChange={e => setAmount(e.target.value)} className="w-40" min="0.01" step="0.01" />
+            <Input type="number" placeholder="Budget (Rp)" value={amount} onChange={e => setAmount(e.target.value)} className="w-40" min="1" step="1" />
             <Button type="submit" disabled={upsert.isPending}>{upsert.isPending ? 'Saving...' : 'Save'}</Button>
           </form>
         </CardContent>
@@ -90,19 +90,15 @@ export default function BudgetPage() {
                 <CardContent className="pt-6 space-y-3">
                   <div className="flex items-center justify-between">
                     <p className="font-medium">{MONTHS[b.month - 1]} {b.year}</p>
-                    {over ? (
-                      <AlertTriangle className="h-4 w-4 text-warning" />
-                    ) : (
-                      <CheckCircle className="h-4 w-4 text-income" />
-                    )}
+                    {over ? <AlertTriangle className="h-4 w-4 text-warning" /> : <CheckCircle className="h-4 w-4 text-income" />}
                   </div>
                   <Progress value={percentage} className="h-2" />
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Spent: <span className={over ? 'text-expense font-semibold' : ''}>${spent.toFixed(2)}</span></span>
-                    <span className="text-muted-foreground">Budget: ${budgetAmount.toFixed(2)}</span>
+                    <span className="text-muted-foreground">Spent: <span className={over ? 'text-expense font-semibold' : ''}>{formatRupiah(spent)}</span></span>
+                    <span className="text-muted-foreground">Budget: {formatRupiah(budgetAmount)}</span>
                   </div>
                   {over && (
-                    <p className="text-xs text-expense font-medium">Over budget by ${(spent - budgetAmount).toFixed(2)}</p>
+                    <p className="text-xs text-expense font-medium">Over budget by {formatRupiah(spent - budgetAmount)}</p>
                   )}
                 </CardContent>
               </Card>

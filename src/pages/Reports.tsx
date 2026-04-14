@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useTransactions } from '@/hooks/useTransactions';
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, LineChart, Line } from 'recharts';
 import { format, parseISO, startOfMonth } from 'date-fns';
+import { formatRupiah } from '@/lib/currency';
 
 const CATEGORY_COLORS: Record<string, string> = {
   food: '#10b981', transport: '#3b82f6', bills: '#f59e0b',
@@ -66,7 +67,7 @@ export default function Reports() {
                   <Pie data={categoryData} cx="50%" cy="50%" outerRadius={100} dataKey="value" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
                     {categoryData.map((e, i) => <Cell key={i} fill={e.color} />)}
                   </Pie>
-                  <Tooltip formatter={(v: number) => `$${v.toFixed(2)}`} />
+                  <Tooltip formatter={(v: number) => formatRupiah(v)} />
                 </PieChart>
               </ResponsiveContainer>
             )}
@@ -84,7 +85,7 @@ export default function Reports() {
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip formatter={(v: number) => `$${v.toFixed(2)}`} />
+                  <Tooltip formatter={(v: number) => formatRupiah(v)} />
                   <Legend />
                   <Bar dataKey="income" fill="hsl(155,50%,42%)" name="Income" radius={[4,4,0,0]} />
                   <Bar dataKey="expense" fill="hsl(0,65%,55%)" name="Expenses" radius={[4,4,0,0]} />
@@ -106,7 +107,7 @@ export default function Reports() {
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip formatter={(v: number) => `$${v.toFixed(2)}`} />
+                <Tooltip formatter={(v: number) => formatRupiah(v)} />
                 <Line type="monotone" dataKey="amount" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 4 }} name="Expenses" />
               </LineChart>
             </ResponsiveContainer>
@@ -114,7 +115,6 @@ export default function Reports() {
         </CardContent>
       </Card>
 
-      {/* Transaction history table */}
       <Card>
         <CardHeader><CardTitle className="text-base">Transaction History</CardTitle></CardHeader>
         <CardContent>
@@ -144,7 +144,7 @@ export default function Reports() {
                         </span>
                       </td>
                       <td className={`py-3 text-right font-semibold ${t.type === 'income' ? 'text-income' : 'text-expense'}`}>
-                        {t.type === 'income' ? '+' : '-'}${Number(t.amount).toFixed(2)}
+                        {t.type === 'income' ? '+' : '-'}{formatRupiah(Number(t.amount))}
                       </td>
                     </tr>
                   ))}

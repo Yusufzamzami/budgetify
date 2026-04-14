@@ -5,23 +5,15 @@ import { useBudgets } from '@/hooks/useBudgets';
 import { TrendingUp, TrendingDown, Wallet, AlertTriangle } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 import { format, parseISO, startOfMonth } from 'date-fns';
+import { formatRupiah } from '@/lib/currency';
 
 const CATEGORY_COLORS: Record<string, string> = {
-  food: '#10b981',
-  transport: '#3b82f6',
-  bills: '#f59e0b',
-  shopping: '#ec4899',
-  entertainment: '#8b5cf6',
-  other: '#6b7280',
+  food: '#10b981', transport: '#3b82f6', bills: '#f59e0b',
+  shopping: '#ec4899', entertainment: '#8b5cf6', other: '#6b7280',
 };
-
 const CATEGORY_LABELS: Record<string, string> = {
-  food: 'Food',
-  transport: 'Transport',
-  bills: 'Bills',
-  shopping: 'Shopping',
-  entertainment: 'Entertainment',
-  other: 'Other',
+  food: 'Food', transport: 'Transport', bills: 'Bills',
+  shopping: 'Shopping', entertainment: 'Entertainment', other: 'Other',
 };
 
 export default function Dashboard() {
@@ -62,10 +54,7 @@ export default function Dashboard() {
       if (!map[key]) map[key] = { income: 0, expense: 0 };
       map[key][t.type] += Number(t.amount);
     });
-    return Object.entries(map)
-      .map(([month, data]) => ({ month, ...data }))
-      .reverse()
-      .slice(-6);
+    return Object.entries(map).map(([month, data]) => ({ month, ...data })).reverse().slice(-6);
   }, [transactions]);
 
   if (isLoading) return <div className="flex items-center justify-center py-20 text-muted-foreground">Loading...</div>;
@@ -77,19 +66,17 @@ export default function Dashboard() {
         <p className="text-muted-foreground text-sm mt-1">Your financial overview</p>
       </div>
 
-      {/* Budget warning */}
       {overBudget && (
         <Card className="border-warning bg-warning/5">
           <CardContent className="flex items-center gap-3 py-4">
             <AlertTriangle className="h-5 w-5 text-warning shrink-0" />
             <p className="text-sm font-medium">
-              You've exceeded your monthly budget! Spent ${monthlyExpense.toFixed(2)} of ${Number(currentBudget!.amount).toFixed(2)}.
+              Pengeluaran melebihi budget! Terpakai {formatRupiah(monthlyExpense)} dari {formatRupiah(Number(currentBudget!.amount))}.
             </p>
           </CardContent>
         </Card>
       )}
 
-      {/* Summary cards */}
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardContent className="flex items-center gap-4 pt-6">
@@ -98,7 +85,7 @@ export default function Dashboard() {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Balance</p>
-              <p className="text-2xl font-bold">${stats.balance.toFixed(2)}</p>
+              <p className="text-2xl font-bold">{formatRupiah(stats.balance)}</p>
             </div>
           </CardContent>
         </Card>
@@ -109,7 +96,7 @@ export default function Dashboard() {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Income</p>
-              <p className="text-2xl font-bold text-income">${stats.totalIncome.toFixed(2)}</p>
+              <p className="text-2xl font-bold text-income">{formatRupiah(stats.totalIncome)}</p>
             </div>
           </CardContent>
         </Card>
@@ -120,18 +107,15 @@ export default function Dashboard() {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Expenses</p>
-              <p className="text-2xl font-bold text-expense">${stats.totalExpense.toFixed(2)}</p>
+              <p className="text-2xl font-bold text-expense">{formatRupiah(stats.totalExpense)}</p>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Charts */}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Expense by Category</CardTitle>
-          </CardHeader>
+          <CardHeader><CardTitle className="text-base">Expense by Category</CardTitle></CardHeader>
           <CardContent>
             {categoryData.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-10">No expense data yet</p>
@@ -139,11 +123,9 @@ export default function Dashboard() {
               <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
                   <Pie data={categoryData} cx="50%" cy="50%" outerRadius={90} dataKey="value" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={false}>
-                    {categoryData.map((entry, i) => (
-                      <Cell key={i} fill={entry.color} />
-                    ))}
+                    {categoryData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
                   </Pie>
-                  <Tooltip formatter={(value: number) => `$${value.toFixed(2)}`} />
+                  <Tooltip formatter={(value: number) => formatRupiah(value)} />
                 </PieChart>
               </ResponsiveContainer>
             )}
@@ -151,9 +133,7 @@ export default function Dashboard() {
         </Card>
 
         <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Monthly Income vs Expenses</CardTitle>
-          </CardHeader>
+          <CardHeader><CardTitle className="text-base">Monthly Income vs Expenses</CardTitle></CardHeader>
           <CardContent>
             {monthlyData.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-10">No data yet</p>
@@ -163,7 +143,7 @@ export default function Dashboard() {
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="month" tick={{ fontSize: 12 }} />
                   <YAxis tick={{ fontSize: 12 }} />
-                  <Tooltip formatter={(value: number) => `$${value.toFixed(2)}`} />
+                  <Tooltip formatter={(value: number) => formatRupiah(value)} />
                   <Legend />
                   <Bar dataKey="income" fill="hsl(155, 50%, 42%)" name="Income" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="expense" fill="hsl(0, 65%, 55%)" name="Expenses" radius={[4, 4, 0, 0]} />
@@ -174,11 +154,8 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      {/* Recent transactions */}
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Recent Transactions</CardTitle>
-        </CardHeader>
+        <CardHeader><CardTitle className="text-base">Recent Transactions</CardTitle></CardHeader>
         <CardContent>
           {transactions.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-6">No transactions yet. Add your first one!</p>
@@ -194,7 +171,7 @@ export default function Dashboard() {
                     </div>
                   </div>
                   <span className={`text-sm font-semibold ${t.type === 'income' ? 'text-income' : 'text-expense'}`}>
-                    {t.type === 'income' ? '+' : '-'}${Number(t.amount).toFixed(2)}
+                    {t.type === 'income' ? '+' : '-'}{formatRupiah(Number(t.amount))}
                   </span>
                 </div>
               ))}
