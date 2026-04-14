@@ -7,6 +7,7 @@ import { useTransactions, useAddTransaction, useDeleteTransaction } from '@/hook
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Trash2 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
+import { formatRupiah } from '@/lib/currency';
 import type { Database } from '@/integrations/supabase/types';
 
 type Category = Database['public']['Enums']['transaction_category'];
@@ -43,10 +44,7 @@ export default function Transactions() {
     }
     try {
       await addTx.mutateAsync({ title: title.trim(), amount: numAmount, category, type, date });
-      setTitle('');
-      setAmount('');
-      setCategory('other');
-      setType('expense');
+      setTitle(''); setAmount(''); setCategory('other'); setType('expense');
       setDate(format(new Date(), 'yyyy-MM-dd'));
       setShowForm(false);
       toast({ title: 'Transaction added!' });
@@ -72,20 +70,17 @@ export default function Transactions() {
           <p className="text-muted-foreground text-sm mt-1">Manage your income and expenses</p>
         </div>
         <Button onClick={() => setShowForm(!showForm)} size="sm">
-          <Plus className="h-4 w-4 mr-1" />
-          Add
+          <Plus className="h-4 w-4 mr-1" /> Add
         </Button>
       </div>
 
       {showForm && (
         <Card>
-          <CardHeader>
-            <CardTitle className="text-base">New Transaction</CardTitle>
-          </CardHeader>
+          <CardHeader><CardTitle className="text-base">New Transaction</CardTitle></CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Input placeholder="Title" value={title} onChange={e => setTitle(e.target.value)} required maxLength={100} />
-              <Input type="number" placeholder="Amount" value={amount} onChange={e => setAmount(e.target.value)} min="0.01" step="0.01" required />
+              <Input type="number" placeholder="Amount (Rp)" value={amount} onChange={e => setAmount(e.target.value)} min="1" step="1" required />
               <Select value={type} onValueChange={(v: TxType) => setType(v)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -129,7 +124,7 @@ export default function Transactions() {
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
                     <span className={`text-sm font-semibold ${t.type === 'income' ? 'text-income' : 'text-expense'}`}>
-                      {t.type === 'income' ? '+' : '-'}${Number(t.amount).toFixed(2)}
+                      {t.type === 'income' ? '+' : '-'}{formatRupiah(Number(t.amount))}
                     </span>
                     <button onClick={() => handleDelete(t.id)} className="p-1.5 rounded-md hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors">
                       <Trash2 className="h-3.5 w-3.5" />
